@@ -1,0 +1,6 @@
+# @package _global_
+# A learned acquisition function outside the arms' hull: the branch's extra score on top of the mixture, trained on
+# the outcome (issue #13; decision 0010). Pre-registration: notebooks/18_2026-11-14_acq_policy.ipynb.
+# Launch with task.theta_init=<mixture_policy policy.pt> task.branch_init=<acq_distill branch.pt> (absolute paths).
+defaults:
+  - override /task: acq_policy
