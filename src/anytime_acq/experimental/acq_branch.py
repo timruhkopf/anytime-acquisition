@@ -145,13 +145,17 @@ class AcqBranch(nn.Module):
 
     def score(self, mem: list[Tensor], xq: Tensor, budget: Tensor, zq: Tensor | None = None) -> Tensor:
         """xq [B, Q, d] -> scores [B, Q, n_out]."""
+        return self.out(self.features(mem, xq, budget, zq))
+
+    def features(self, mem: list[Tensor], xq: Tensor, budget: Tensor, zq: Tensor | None = None) -> Tensor:
+        """xq [B, Q, d] -> the query tokens after the last block [B, Q, width] (the input of `out`)."""
         q = self.qloc(self._x(xq)) + self.dim_emb.weight[xq.shape[-1]] + self.budget_q(budget)[:, None]
         if self.zq is not None:
             assert zq is not None
             q = q + self.zq(zq)
         for blk, a in zip(self.blocks, mem, strict=True):
             q = cast(_Block, blk).query(q, a)
-        return self.out(q)
+        return q
 
 
 @torch.no_grad()

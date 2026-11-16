@@ -24,3 +24,16 @@ See the description at the top of `notebooks/16_2026-11-13_acq_distill.ipynb`; n
 **Verdict: INCONCLUSIVE** at d = 1 (rule: GO at 0.9 good picks for every arm, NO-GO below 0.5).
 
 **Next (to decide with Tim).** Longer training with more weight on the top of the ranking, then d = 2 and d = 4; or stop here, given decision 0010's reading that distillation is a start and not a prerequisite.
+
+## §2 Sanity, d = 4 (2026-11-16)
+
+**What ran.** The §1 configuration with `task.d=4` (n_init = 8, T = 40), on ulysses 2026-11-14 20:37 onwards, alone on the GPU (`results/acq_distill/sanity_20261114-203652`, code e2d301a or later; 1 member, DONE). Training 53 min, evaluation 6 min.
+
+**Result** (`summary` table):
+- Spearman over all candidates: EI 0.88, mean 0.97, MES 0.82, PI(0.01) 0.65, UCB(0.995) 0.91.
+- Good picks on candidate set 0: EI 0.59, mean 0.58, MES 0.58, PI 0.66, UCB 0.57; on the dense set 0.64–0.93.
+- Closed loop, branch minus arm (log10 terminal regret): EI +0.061 [−0.181, 0.288], mean −0.114 [−0.270, 0.033], MES +0.199 [0.016, 0.381], PI +0.137 [−0.004, 0.289], UCB +0.273 [0.122, 0.438].
+
+**Interpretation.** As at d = 1: the ranking is read off the PFN's layers, the top pick in about 60% of states. **Verdict: INCONCLUSIVE** at d = 4.
+
+**Use.** This branch (`branch.pt` of the run) is the starting readout of acq_policy (notebook 18).
