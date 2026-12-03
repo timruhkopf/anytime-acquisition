@@ -197,6 +197,14 @@ def bo_study(cfg: DictConfig, pfn, expert: Expert, run: Run) -> tuple[pd.DataFra
     )
 
 
+def _logger(run: Run):
+    def log(row: dict, step: int) -> None:
+        run.log_metrics({"train/loss": row["loss"]}, step)
+        print(row, flush=True)
+
+    return log
+
+
 def xstar_poc(cfg: DictConfig, run: Run) -> float:
     t = cfg.task
     seed_everything(cfg.seed)
@@ -228,7 +236,7 @@ def xstar_poc(cfg: DictConfig, run: Run) -> float:
         ts,
         t.device,
         int(cfg.seed),
-        log=lambda r, s: (run.log_metrics({"train/loss": r["loss"]}, s), print(r, flush=True)),
+        log=_logger(run),
     )
     run.log_summary(**{"time/train_s": time.time() - t0})
     run.log_table("train", pd.DataFrame(hist))
@@ -299,6 +307,6 @@ def xstar_poc(cfg: DictConfig, run: Run) -> float:
         run.log_table(name, df)
     v = verdict(cells, atoms, info, bo)
     print(v, flush=True)
-    run.log_summary(**{k: float(x) for k, x in v.items() if k != "verdict"})
+    run.log_summary(**{k: float(x) for k, x in v.items() if isinstance(x, (bool, int, float))})
     run.set_tags(verdict=v["verdict"])
     return float(v["verdict"] == "GO")

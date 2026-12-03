@@ -1,3 +1,4 @@
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportGeneralTypeIssues=false
 """Gates of the forward x* sampler proof of concept (handoff §7; pre-registered in notebook 19).
 
 G1 calibration, per (d, n-bucket) cell: SBC rank-ECDF max deviation (ranks pooled over coordinates) <= 0.05 and the
