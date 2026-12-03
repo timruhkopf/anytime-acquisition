@@ -11,7 +11,7 @@ line (issue #13, decisions 0003-0010) and changes none of its experiments.
 
 The question: can a generator in the pattern of pi0's action expert, reading `pfn_large`'s cached per-layer context
 states and trained by flow matching, produce calibrated, informative samples of x* | D, and use them for good BO
-(amortized Thompson sampling, a batch of q being q independent draws)? FIBO (Sutter et al. 2025, arXiv:2505.23913)
+(amortized Thompson sampling, a batch of q being q independent draws)? FIBO (Sutter Pessurno de Carvalho et al. 2025, arXiv:2505.23913; `decarvalho2025simplifying`)
 conditions a normalizing flow on the mean of the encoder's final-layer context outputs; here the generator attends
 to every layer, with one token per input dimension.
 

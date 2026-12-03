@@ -122,6 +122,13 @@ Annotated literature for this project. BibTeX for every entry lives in `referenc
   noise), the 12 behavior variants, and the budgets. A comparison with us is possible only on the overlap
   d = 2–6.
 
+
+### [decarvalho2025simplifying] Sutter Pessurno de Carvalho, Abdulrahman, Wang, Ganapathi Subramanian, St-Aubin, O'Sullivan, Wan, Ricardez-Sandoval, Poupart, Kristiadi (2025). *Simplifying Bayesian Optimization Via In-Context Direct Optimum Sampling* (FIBO). arXiv:2505.23913
+- **Status:** to-read
+- **Claim:** A deep generative model pretrained on prior functions with known optima samples the optimum location directly from the in-context data; this is Thompson sampling without surrogate fitting or acquisition maximization, and a batch is a set of independent draws (abstract: over 35x faster in wall-clock than GP-based BO).
+- **Relevance:** closest prior work and the later baseline of side direction C: the same target p(x* | D), conditioned (per the hand-off) on the mean of the encoder's final-layer context outputs and an autoregressive normalizing flow; ours reads every layer of a frozen PFN with per-dimension tokens and flow matching.
+- **Used in:** research_log/decisions/0011; notebook 19 (xstar_poc); src/anytime_acq/experimental/xstar/.
+- **Notes:** the hand-off reports, under FIBO's GP prior, about 75-80% of x* coordinates on the box boundary and 25-79% corner optima depending on d; FIBO reweights the prior to a uniform x* marginal, which the hand-off says not to copy. Not yet checked against the paper.
 ### [chen2022optformer] Chen, Song, Lee, Wang, Zhang, Dohan, Kawakami, Kochanski, Doucet, Ranzato, Perel, de Freitas (2022). *Towards Learning Universal Hyperparameter Optimizers with Transformers*. NeurIPS 2022. arXiv:2205.13320
 - **Status:** skimmed
 - **Claim:** A transformer trained on optimization traces imitates and can improve on the HPO algorithms that produced them.
