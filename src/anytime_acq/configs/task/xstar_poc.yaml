@@ -8,6 +8,7 @@ bank:
   n_train_chunks: 500      # per d
   n_holdout_chunks: 16     # per d, never trained on
   production: {n_pool: 4096, n_starts: 32, steps: 200, lr: 0.02}
+  load: null               # path of an earlier member's bank.pt (ablations reuse the pilot's banks)
 gt_validate:
   ds: [1, 2, 3, 4, 5, 6]
   n_chunks: 32             # 2048 held-out functions per d

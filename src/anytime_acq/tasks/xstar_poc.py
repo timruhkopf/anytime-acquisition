@@ -23,7 +23,7 @@ from ..bo.engine import Engine
 from ..bo.tasks import draw_tasks, task_seed
 from ..experimental.ei_opt import RefineSpec
 from ..experimental.xstar import bo as xbo
-from ..experimental.xstar.bank import build, chunk_prior
+from ..experimental.xstar.bank import Bank, build, chunk_prior
 from ..experimental.xstar.evaluate import evaluate_d, picture_book, tune_jitter
 from ..experimental.xstar.expert import Expert, ExpertSpec
 from ..experimental.xstar.flow import TrainSpec, train
@@ -197,6 +197,10 @@ def bo_study(cfg: DictConfig, pfn, expert: Expert, run: Run) -> tuple[pd.DataFra
     )
 
 
+def _print(s: str) -> None:
+    print(s, flush=True)
+
+
 def _logger(run: Run):
     def log(row: dict, step: int) -> None:
         run.log_metrics({"train/loss": row["loss"]}, step)
@@ -218,8 +222,14 @@ def xstar_poc(cfg: DictConfig, run: Run) -> float:
     bk, ds = t.bank, [int(x) for x in t.train.ds]
     spec = GTSpec(**_dict(bk.production))
     t0 = time.time()
-    tr_bank = build("train", ds, int(bk.n_train_chunks), int(bk.chunk), spec, t.device, log=print)
-    ho_bank = build("holdout", ds, int(bk.n_holdout_chunks), int(bk.chunk), spec, t.device, log=print)
+    if bk.get("load"):  # ablations: reuse an earlier member's banks (same seeds, spec and device type)
+        st = torch.load(str(bk.load), weights_only=False)
+        assert st["spec"] == _dict(bk.production), "bank built with another production spec"
+        tr_bank, ho_bank = Bank.from_state(st["train"]), Bank.from_state(st["holdout"])
+        assert all(tr_bank.n_chunks(d) == int(bk.n_train_chunks) for d in ds)
+    else:
+        tr_bank = build("train", ds, int(bk.n_train_chunks), int(bk.chunk), spec, t.device, log=_print)
+        ho_bank = build("holdout", ds, int(bk.n_holdout_chunks), int(bk.chunk), spec, t.device, log=_print)
     run.log_summary(**{"time/bank_s": time.time() - t0})
     torch.save(
         {"train": tr_bank.state(), "holdout": ho_bank.state(), "spec": _dict(bk.production)}, run.artifacts / "bank.pt"
