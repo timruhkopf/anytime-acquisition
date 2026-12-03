@@ -197,6 +197,18 @@ def bo_study(cfg: DictConfig, pfn, expert: Expert, run: Run) -> tuple[pd.DataFra
     )
 
 
+# Retraining ablations (hand-off §8), one sweep axis `task.ablation`: name -> (section, key, value) overrides.
+ABLATIONS: dict[str, list[tuple[str, str, Any]]] = {
+    "none": [],
+    "push0": [("train", "push", 0.0)],  # push-out off: the target has exact atoms
+    "randinit": [("expert", "init_from_backbone", False)],
+    "beta": [("train", "tau", "beta")],  # pi0's shifted Beta for tau
+    "k2": [("train", "K", 2)],  # noisy copies per context
+    "w64": [("expert", "width", 64)],
+    "w256": [("expert", "width", 256)],
+}
+
+
 def _print(s: str) -> None:
     print(s, flush=True)
 
@@ -234,10 +246,13 @@ def xstar_poc(cfg: DictConfig, run: Run) -> float:
     torch.save(
         {"train": tr_bank.state(), "holdout": ho_bank.state(), "spec": _dict(bk.production)}, run.artifacts / "bank.pt"
     )
-    es = ExpertSpec(**_dict(t.expert))
+    over = {"train": _dict(t.train), "expert": _dict(t.expert)}
+    for sec, key, val in ABLATIONS[str(t.get("ablation", "none"))]:
+        over[sec][key] = val
+    es = ExpertSpec(**over["expert"])
     expert = Expert(pfn, es).to(t.device)
     run.log_summary(expert_params=float(sum(p.numel() for p in expert.parameters())))
-    ts = TrainSpec(**_dict(t.train))
+    ts = TrainSpec(**over["train"])
     t0 = time.time()
     ema, hist = train(
         pfn,
@@ -250,7 +265,7 @@ def xstar_poc(cfg: DictConfig, run: Run) -> float:
     )
     run.log_summary(**{"time/train_s": time.time() - t0})
     run.log_table("train", pd.DataFrame(hist))
-    torch.save({"state": ema.state_dict(), "spec": _dict(t.expert)}, run.artifacts / "expert.pt")
+    torch.save({"state": ema.state_dict(), "spec": over["expert"]}, run.artifacts / "expert.pt")
     ema.eval()
     ev = t.eval
     gen = torch.Generator(device=t.device).manual_seed(int(cfg.seed) + 7)

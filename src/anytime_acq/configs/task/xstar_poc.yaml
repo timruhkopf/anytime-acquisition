@@ -1,6 +1,7 @@
 # Forward VLA-style x* sampler, proof of concept (tasks/xstar_poc.py, experimental/xstar/; decision 0011;
 # handoff docs/context/handoff_C_fwd_xstar_vla.md). Pre-registration: notebooks/19_2026-12-03_xstar_poc.ipynb.
 name: xstar_poc
+ablation: none             # tasks/xstar_poc.py::ABLATIONS (retraining ablations, hand-off §8)
 part: main                 # gt (G0: optimizer validation) | main (bank, training, E1-E5)
 pfn: pfn_large             # frozen; context n <= 100, d <= 6
 bank:
