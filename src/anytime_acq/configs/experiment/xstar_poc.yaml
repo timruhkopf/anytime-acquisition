@@ -1,0 +1,6 @@
+# @package _global_
+# Can a pi0-style action expert on the frozen PFN, trained by flow matching, sample x* | D calibrated, informatively,
+# and for good BO? Side direction C (decision 0011). Pre-registration: notebooks/19_2026-12-03_xstar_poc.ipynb.
+# Members: task.part=gt (G0) and task.part=main.
+defaults:
+  - override /task: xstar_poc

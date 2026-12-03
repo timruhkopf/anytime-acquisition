@@ -1,0 +1,59 @@
+# Forward VLA-style x* sampler, proof of concept (tasks/xstar_poc.py, experimental/xstar/; decision 0011;
+# handoff docs/context/handoff_C_fwd_xstar_vla.md). Pre-registration: notebooks/19_2026-12-03_xstar_poc.ipynb.
+name: xstar_poc
+part: main                 # gt (G0: optimizer validation) | main (bank, training, E1-E5)
+pfn: pfn_large             # frozen; context n <= 100, d <= 6
+bank:
+  chunk: 64                # functions per chunk (= training batch of contexts)
+  n_train_chunks: 500      # per d
+  n_holdout_chunks: 16     # per d, never trained on
+  production: {n_pool: 4096, n_starts: 32, steps: 200, lr: 0.02}
+gt_validate:
+  ds: [1, 2, 3, 4, 5, 6]
+  n_chunks: 32             # 2048 held-out functions per d
+  production:              # spec 0 is the bank's; the others are tuning alternatives
+    - {n_pool: 4096, n_starts: 32, steps: 200, lr: 0.02}
+    - {n_pool: 16384, n_starts: 64, steps: 300, lr: 0.02}
+  miss_tol: 1.0e-3         # miss: normalized raw gap to the best of both > miss_tol (gap to the pool median = 1)
+  far: 0.05                # near-tie: gap <= miss_tol but relevant coordinates differ by > far (inf-norm)
+expert: {width: 128, ff_mult: 4, init_from_backbone: true, d_embed: true}
+train:
+  steps: 30000
+  K: 8
+  lr: 3.0e-4
+  weight_decay: 0.01
+  warmup: 1000
+  ema: 0.999
+  push: 0.02
+  tau: logitnormal
+  bf16: true
+  ds: [1, 2, 3, 4, 5, 6]
+  d2_steps: 3000
+  n_min: 1
+  n_max: 100
+  log_every: 200
+eval:
+  ds: [1, 2, 3, 4, 5, 6]
+  n_chunks: 16             # 1024 held-out functions per d, each in every n-bucket
+  S: 255
+  steps: 10                # Euler steps (main)
+  variants: [[5, euler], [20, euler], [10, heun]]
+  jitter_chunks: 2
+  pb_funcs: 20
+  pb_ns: [1, 3, 5, 10, 20, 50]
+  pb_grid: 48
+bo:
+  enabled: true
+  ds: [2, 3, 6]
+  split: 2                 # pilot split
+  task_offset: 80000
+  n_tasks: 50
+  n_seeds: 3
+  qs: [1, 10]
+  T: 100
+  refine: {k: 8, steps: 100, lr: 0.01}
+candidates: {n_sobol: 1024, n_local: 64, local_sigmas: [0.01, 0.05, 0.2]}
+n_boot: 1000
+tf32: false
+device: cuda
+chunk: 256

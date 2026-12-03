@@ -19,6 +19,7 @@ from .option_headroom import option_headroom
 from .option_policy import option_policy
 from .pfn_bo_inference import pfn_bo_inference
 from .toy_regression import toy_regression
+from .xstar_poc import xstar_poc
 
 Pipeline = Callable[[DictConfig, Run], float | None]
 
@@ -36,5 +37,6 @@ TASKS: dict[str, Pipeline] = {
     "acq_policy": acq_policy,
     "mixture_policy": mixture,
     "pfn_bo_inference": pfn_bo_inference,
+    "xstar_poc": xstar_poc,
     "toy_regression": toy_regression,  # the template's example; its own tests (`experiment=debug`) use it
 }
