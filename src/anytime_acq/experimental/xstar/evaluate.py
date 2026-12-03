@@ -11,6 +11,8 @@ Methods (S draws each, or one point):
   incumbent  x of the best observed y (one point)
   jitter     incumbent + N(0, sigma^2) clamped to the box; sigma per (d, bucket) tuned on training functions
   pfn_mean   argmin of the PFN's posterior mean over 2^12 Sobol points (one point)
+  genmed     (secondary, not gating) the coordinate-wise median of the generator's draws: a point summary, comparable
+             with the point estimators incumbent and pfn_mean
 Informativeness per instance: mean over draws of the distance to x* on relevant coordinates, of log10 normalized
 regret (raw g, gap to the pool median, floored at 1e-6) and of log10 volume regret (fraction of 2^14 Sobol points
 with lower g, floored at 2^-14).
@@ -123,6 +125,7 @@ def evaluate_d(
             xs["incumbent"] = inc[:, None]
             xs["jitter"] = (inc[:, None] + sigma[b] * torch.randn(B, S, d, device=device, generator=gen)).clamp(0, 1)
             xs["pfn_mean"] = pfn_mean_argmin(pfn, H, d)[:, None]
+            xs["genmed"] = xs["gen"].median(1).values[:, None]  # secondary (non-gating): a point summary of the draws
             row: dict[str, Tensor] = {}
             for m, x in xs.items():
                 for k, v in _scores(prior, x, lab, gref).items():

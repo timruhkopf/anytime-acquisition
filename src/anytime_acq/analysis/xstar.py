@@ -64,7 +64,7 @@ def informativeness(inst: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (d, b), g in inst.groupby(["d", "bucket"], sort=False):
         r = {"d": d, "bucket": b}
-        for m in ("gen", *BASELINES):
+        for m in ("gen", "genmed", *BASELINES):
             for k in ("dist", "lognreg", "logvol"):
                 r[f"{k}_{m}"] = float(g[f"{k}_{m}"].median())
         rows.append(r)

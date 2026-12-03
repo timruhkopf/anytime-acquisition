@@ -1,0 +1,61 @@
+seed: 0
+task.bank.chunk: 64
+task.bank.n_holdout_chunks: 2
+task.bank.n_train_chunks: 20
+task.bank.production.lr: 0.02
+task.bank.production.n_pool: 4096
+task.bank.production.n_starts: 32
+task.bank.production.steps: 200
+task.bo.T: 100
+task.bo.ds: '[2]'
+task.bo.enabled: true
+task.bo.n_seeds: 1
+task.bo.n_tasks: 10
+task.bo.qs: '[1, 10]'
+task.bo.refine.k: 8
+task.bo.refine.lr: 0.01
+task.bo.refine.steps: 100
+task.bo.split: 2
+task.bo.task_offset: 80000
+task.candidates.local_sigmas: '[0.01, 0.05, 0.2]'
+task.candidates.n_local: 64
+task.candidates.n_sobol: 1024
+task.chunk: 256
+task.device: cuda
+task.eval.S: 255
+task.eval.ds: '[2, 6]'
+task.eval.jitter_chunks: 2
+task.eval.n_chunks: 2
+task.eval.pb_funcs: 20
+task.eval.pb_grid: 48
+task.eval.pb_ns: '[1, 3, 5, 10, 20, 50]'
+task.eval.steps: 10
+task.eval.variants: '[[5, "euler"], [20, "euler"], [10, "heun"]]'
+task.expert.d_embed: true
+task.expert.ff_mult: 4
+task.expert.init_from_backbone: true
+task.expert.width: 128
+task.gt_validate.ds: '[1, 2, 3, 4, 5, 6]'
+task.gt_validate.far: 0.05
+task.gt_validate.miss_tol: 0.001
+task.gt_validate.n_chunks: 1
+task.gt_validate.production: '[{"n_pool": 4096, "n_starts": 32, "steps": 200, "lr":
+  0.02}, {"n_pool": 16384, "n_starts": 64, "steps": 300, "lr": 0.02}]'
+task.n_boot: 1000
+task.name: xstar_poc
+task.pfn: pfn_large
+task.tf32: false
+task.train.K: 8
+task.train.bf16: true
+task.train.d2_steps: 100
+task.train.ds: '[1, 2, 3, 4, 5, 6]'
+task.train.ema: 0.999
+task.train.log_every: 100
+task.train.lr: 0.0003
+task.train.n_max: 100
+task.train.n_min: 1
+task.train.push: 0.02
+task.train.steps: 600
+task.train.tau: logitnormal
+task.train.warmup: 1000
+task.train.weight_decay: 0.01

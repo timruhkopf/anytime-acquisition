@@ -14,6 +14,7 @@ gt_validate:
   production:              # spec 0 is the bank's; the others are tuning alternatives
     - {n_pool: 4096, n_starts: 32, steps: 200, lr: 0.02}
     - {n_pool: 16384, n_starts: 64, steps: 300, lr: 0.02}
+    - {n_pool: 65536, n_starts: 128, steps: 400, lr: 0.02}
   miss_tol: 1.0e-3         # miss: normalized raw gap to the best of both > miss_tol (gap to the pool median = 1)
   far: 0.05                # near-tie: gap <= miss_tol but relevant coordinates differ by > far (inf-norm)
 expert: {width: 128, ff_mult: 4, init_from_backbone: true, d_embed: true}

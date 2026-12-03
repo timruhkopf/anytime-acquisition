@@ -1,0 +1,39 @@
+{
+ "id": "sanity_20261203-144137",
+ "experiment": "xstar_poc",
+ "stage": "sanity",
+ "kind": "grid",
+ "command": "just sweep detached sanity experiment=xstar_poc task.part=gt,main task.bank.n_train_chunks=20 task.bank.n_holdout_chunks=2 task.gt_validate.n_chunks=1 task.train.steps=600 task.train.d2_steps=100 task.train.log_every=100 'task.eval.ds=[2,6]' task.eval.n_chunks=2 'task.bo.ds=[2]' task.bo.n_tasks=10 task.bo.n_seeds=1",
+ "overrides": [
+  "experiment=xstar_poc",
+  "task.part=gt,main",
+  "task.bank.n_train_chunks=20",
+  "task.bank.n_holdout_chunks=2",
+  "task.gt_validate.n_chunks=1",
+  "task.train.steps=600",
+  "task.train.d2_steps=100",
+  "task.train.log_every=100",
+  "task.eval.ds=[2,6]",
+  "task.eval.n_chunks=2",
+  "task.bo.ds=[2]",
+  "task.bo.n_tasks=10",
+  "task.bo.n_seeds=1"
+ ],
+ "backend": "detached",
+ "commit": "470c882071edafa6211464db2fcddab1a7335a98",
+ "branch": "HEAD",
+ "tag": "sweep/xstar_poc/sanity_20261203-144137",
+ "allow_dirty": false,
+ "host": "ulysses",
+ "created": "2026-12-03T14:41:37",
+ "editable_dependencies": {},
+ "status_counts": {
+  "DONE": 2
+ },
+ "first_start": "2026-12-03T14:41:39",
+ "last_end": "2026-12-03T14:52:17",
+ "wall_h": 0.177,
+ "device_h": 0.0,
+ "snapshot_created": "2026-12-03T14:52:35",
+ "sweep_dir": "runs/xstar_poc/sanity_20261203-144137"
+}
