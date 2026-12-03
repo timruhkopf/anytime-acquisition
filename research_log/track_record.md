@@ -324,3 +324,23 @@ These are scratch checks (`uv run`, not tracked), run on 200 of the pinned label
 - Two snapshot tables were recompressed losslessly (zstd) to pass the 2000 KB commit limit.
 - Verified: notebooks 14 and 17 executed on the snapshots, numbers re-read from cell outputs.
 - Open: `just decide` for ei_failure (NO_GO), option_policy_r2 (NO_GO), mixture_policy d = 2 (INCONCLUSIVE) and d = 4 (NO_GO), all blocked in the session.
+
+### 2026-12-03 14:20 — Mandate: build and run the forward x* sampler hand-off (side direction C)
+
+- Tim: "in the downloads, you will find a handoff_fwd document, that i would like you to build and deploy on ulysses,
+  and give me an assessment + result notebook of the idea; how well did it work?" (hand-off stored as
+  `docs/context/handoff_C_fwd_xstar_vla.md`; decision 0011).
+- Allowed: implementation on branch `exp/cfwd-xstar-poc` (worktree `../anytime-acquisition-xstar`, from
+  `exp/13-api-round1`), sanity and pilot runs on ulysses (idle at launch). Not allowed without Tim: confirm runs
+  (Tim confirms the gate numbers first), anything above 24 GPU-hours, pushing to GitHub.
+
+### 2026-12-03 14:55 — xstar_poc built, sanity done, pilot launched (470c882, 32807a1)
+
+- Code: `experimental/xstar/` (states, GT optimizer, bank, expert, flow matching, metrics, evaluation, BO),
+  `tasks/xstar_poc.py`, `analysis/xstar.py`; notebook 19 pre-registered before the first run. Verified: 32 tests pass
+  (the hand-off's §4.4 tests: states reproduce the PFN's predictions, cache equals the joint masked pass, candidate
+  independence bit-exact, stop-gradient, context isolation, push-out/clamp round trip, SBC/TARP uniform on a known
+  Gaussian posterior and failing on an overconfident one); ruff and pyright clean on the new files.
+- Sanity `runs/xstar_poc/sanity_20261203-144137`: 2/2 DONE; pipeline check only (log entry §1).
+- Pilot `pilot_20261203-145406` launched 14:54 (pid 2403282, verified with `just remote-ps`). Members: main, then G0.
+  ETA from the sanity timings: main about 18:10, G0 about 20:10.
