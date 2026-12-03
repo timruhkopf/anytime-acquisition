@@ -1,0 +1,26 @@
+# Amortized inverse of the frozen PFN (tasks/inverse.py; side direction C, exploratory).
+name: inverse
+variant: B1             # B0 | B1 | B2 | B3 | B1g (inverse/module.py)
+M: 16                   # starts per call (training and inference)
+pfn: pfn_large
+n_max_context: 100      # pfn_large's training range of n
+device: cuda
+tf32: false
+module: {width: 128, heads: 4, S: 8, h0: 0.1, h1: 0.005, dx0: 0.5, dx1: 0.02, max_d: 6, n_freq: 6, loge_scale: 10.0}
+train: {steps: 2000, batch: 32, lr: 3.0e-4, weight_decay: 0.01, warmup: 100, grad_clip: 1.0, T: 0.1,
+        ds: [2], n_min: 1, n_max: 100, reset_every: 1, log_every: 50}
+eval:
+  split: 2              # context-bank seed range (2 = pilot); never 1 for anything selected on
+  ds: [2]
+  sources: [uniform]    # uniform | bo | rough | shallow (inverse/eval.py)
+  buckets: [0, 1, 2, 3, 4]   # n in {1}, {2-5}, {6-20}, {21-50}, {51-100}
+  per_cell: 100
+  group: 50             # contexts per group (one n per group)
+  Ms: [4, 1]            # also evaluate the module with these numbers of starts (cost plane)
+  baselines: true
+  polish_baselines: false
+  polish_iters: 10
+  ctx_chunk: 1          # contexts per scipy L-BFGS-B problem
+  near_tie: 1.0e-3      # LogEI gap counted as a hit
+  hit_radius: 0.05
+bo: {n_tasks: 0, ds: [2], split: 2, reps: 1, T: 100, n_init_per_d: 2, baselines: true, ctx_chunk: 1}

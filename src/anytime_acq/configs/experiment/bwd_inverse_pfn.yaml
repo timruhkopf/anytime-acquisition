@@ -1,0 +1,5 @@
+# @package _global_
+# Backward VLA idea: an amortized inverse of the frozen PFN (argmax of LogEI), side direction C.
+# Pilot sweep: task.variant=B0,B1,B2,B3,B1g (d = 2). Handoff: experiments/bwd_inverse_pfn/HANDOFF.md.
+defaults:
+  - override /task: inverse
