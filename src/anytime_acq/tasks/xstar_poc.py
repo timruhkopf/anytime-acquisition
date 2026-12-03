@@ -201,6 +201,8 @@ def bo_study(cfg: DictConfig, pfn, expert: Expert, run: Run) -> tuple[pd.DataFra
 ABLATIONS: dict[str, list[tuple[str, str, Any]]] = {
     "none": [],
     "push0": [("train", "push", 0.0)],  # push-out off: the target has exact atoms
+    "push05": [("train", "push", 0.05)],  # wider push-out layer: robust to the flow's smoothing at the faces
+    "push10": [("train", "push", 0.1)],
     "randinit": [("expert", "init_from_backbone", False)],
     "beta": [("train", "tau", "beta")],  # pi0's shifted Beta for tau
     "k2": [("train", "K", 2)],  # noisy copies per context
