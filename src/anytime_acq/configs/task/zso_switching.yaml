@@ -1,7 +1,7 @@
 # Does ZeroShotOpt switch between its teacher acquisitions within a run? (tasks/zso_switching.py, issue #15)
 name: zso_switching
 d: 2
-n_tasks: 24
+n_tasks: 16
 task_offset: 0        # task seeds TEST_SEED0 + task_offset + i (ZeroShotOpt's GP test seeds start at 200_000_000)
 n_init: 10            # as the authors' tests: 9 LHS points + the reset point
 n_steps: 40           # their test budget (length token (n_init + n_steps)/100)
@@ -12,4 +12,4 @@ ckpt: ""              # ZeroShotOpt checkpoint; ANYTIME_ACQ_ZSO_CKPT overrides (
 ref_dir: ""           # the authors' Data/Test/test_500_full (model_ref, reference); ANYTIME_ACQ_ZSO_REF overrides
 zso_commit: cec9ded   # the ZeroShotOpt checkout (ANYTIME_ACQ_ZSO_DIR) the code was read at
 device: cuda
-workers: 14           # CPU processes for teachers and labels (runtime only)
+workers: 15           # CPU processes for teachers and labels (runtime only; ulysses has 16 cores)

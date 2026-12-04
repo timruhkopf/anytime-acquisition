@@ -6,4 +6,4 @@ defaults:
   - override /task: zso_switching
 
 task:
-  n_tasks: 24
+  n_tasks: 16
