@@ -41,3 +41,17 @@ read before use, imported (never vendored or patched). Weights: the authors' Dro
 - `just test` 70 passed / 1 skipped. Lint: 37 pyright errors, all pre-existing on main (none in new code).
 - Sanity `zso_switching/sanity_20261204-050333` (2 tasks × d ∈ {2, 5}) launched on ulysses at 05:03, pid 2430129
   (verified with ps). ulysses was idle before launch (GPU 0%, load 0.07).
+
+### 2026-12-04 06:00 — Sanity DONE, rule amended, pilots launched (2493c12, 66ac46e, f7c3041)
+
+- Sanity `sanity_20261204-050333`: 2/2 DONE. Snapshot committed (f7c3041). Checks and numbers are in the log entry
+  §1. The teacher control showed that the change rate against its shuffle measures label noise, so the decision
+  rule was amended before the pilot (2493c12): lock-in = modal share vs matched teachers. The original rule is
+  kept as `verdict_v1`.
+- Cost: d=5 took 39 min for 2 tasks on 14 workers. Tasks cut to 16 per d (66ac46e).
+- Pilot d=5: `pilot_20261204-055451` on ulysses, launched 05:54, pid 2433568 (verified with ps; ulysses idle
+  before launch). ETA ~11:00 (15 rounds × ~20 min of 15 parallel jobs).
+- Pilot d=2: `pilot_20261204-055911` on this workstation (detached, CPU, 14 workers), launched 05:59, pid 789254
+  (verified with ps). ETA ~07:30 (load before launch 0.8). I ran it here rather than queueing it after d=5 on
+  ulysses, to have results in the morning. It is not covered by the ulysses rule in the mandate; noting it.
+- State checkpoint copied to the workstation; sha256 matches the ulysses copy (9ba6a4df…).

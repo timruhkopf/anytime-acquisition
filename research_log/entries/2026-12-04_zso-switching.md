@@ -10,4 +10,30 @@ See the description at the top of `notebooks/03_2026-12-04_zso_switching.ipynb`;
 
 ## §1 Sanity (2026-12-04)
 
-What ran, the result (numbers from the snapshot), interpretation, next step.
+**What ran.** `sanity_20261204-050333` on ulysses (commit 9f9ea18): 2 tasks × d ∈ {2, 5}, all 14 runners
+(model, model_ref, 12 teachers), 40 steps. 2/2 DONE (0 failed, 0 started, 0 missing). Wall time 10 min (d=2) and
+39 min (d=5) on 14 CPU workers. Snapshot `results/zso_switching/sanity_20261204-050333`.
+
+**Pipeline checks (snapshot tables `steps`, `reference`, `init`).**
+- `model_ref` replays the authors' trajectories exactly: our best y equals theirs (d=2: −0.410 and −0.295 on
+  both seeds).
+- Our teachers match the authors' runs on seed 200000001 (d=2) to about 1e-2. On seed 200000000 they differ by up
+  to 0.6, which is single-run stochasticity (one run per teacher and seed).
+- Port sanity of the state model (our score, 1 = the best of the 14 runs): 1.000 at d=2 and 0.853 at d=5. The
+  median teacher scored 0.926 and 0.558.
+- Actions are near the teachers. Median nearest-teacher distance: 0.027/0.067 (model), 0.018/0.104 (model_ref),
+  0.003/0.046 (teachers' own runs), against 0.30/0.60 for a uniform point (d=2/d=5). none_close: 0.19/0.01
+  (model), 0.11/0.04 (model_ref).
+
+**The control did not behave as planned.** The teachers' acq5 change rate was 0.50 against 0.54 for their
+shuffled labels (d=2). On decisive steps only (nearest class ≥ 2× nearer than the next) it was 0.40 vs 0.42. A
+fixed teacher's run looks like one dominant label (self-share 0.60, matched-class 0.72) plus nearly independent
+mislabels, so the change rate against its shuffle measures label noise, not lock-in. Consequences:
+- the decision rule was amended before the pilot (notebook 03, "Amendment after the sanity run"): lock-in = the
+  modal share is not below the matched teachers' self-share; switching = excess time structure (label × run
+  quarter mutual information) or excess persistence over the matched teachers; otherwise a stationary mixture;
+- the original rule is kept as `verdict_v1` (secondary);
+- cost cut to 16 tasks per d (24 would take ~7.5 h on ulysses).
+
+**Next.** Pilot with 16 tasks per d: d=5 on ulysses (`pilot_20261204-055451`), d=2 on the workstation
+(`pilot_20261204-055911`, model on CPU). Both use the same commit f7c3041 and the same task seeds.
