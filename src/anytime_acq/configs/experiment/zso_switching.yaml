@@ -1,0 +1,9 @@
+# @package _global_
+# Does ZeroShotOpt switch between its teacher acquisitions within a run? (issue #15)
+# Pre-registration: notebooks/03_2026-12-04_zso_switching.ipynb. Sweep: task.d=2,5
+# Needs ANYTIME_ACQ_ZSO_DIR (ZeroShotOpt checkout at task.zso_commit) and ANYTIME_ACQ_ZSO_CKPT (pretrained ckpt.pt).
+defaults:
+  - override /task: zso_switching
+
+task:
+  n_tasks: 24
