@@ -37,3 +37,51 @@ mislabels, so the change rate against its shuffle measures label noise, not lock
 
 **Next.** Pilot with 16 tasks per d: d=5 on ulysses (`pilot_20261204-055451`), d=2 on the workstation
 (`pilot_20261204-055911`, model on CPU). Both use the same commit f7c3041 and the same task seeds.
+
+## §2 Pilot (2026-12-04)
+
+**What ran.** Commit f7c3041, 16 tasks per d (seeds 200000000–200000015), 40 steps, all 14 runners.
+d=2: `pilot_20261204-055911` (workstation, CPU), 1/1 DONE. d=5: `pilot_20261204-055451` (ulysses), 1/1 DONE at
+10:37 (queue.log). 0 failed, 0 started, 0 missing. Snapshots `results/zso_switching/pilot_20261204-055911` and
+`results/zso_switching/pilot_20261204-055451`. Numbers below are from notebook 03 run on both snapshots.
+
+**Checks (all pass at both d).** Port sanity: `model` score 0.969 (d=2) / 0.870 (d=5) vs median teacher
+0.952 / 0.819; `model_ref` 0.968 / 0.877. Teacher self-share (acq5) 0.613 / 0.613. none_close (mean)
+`model` 0.18 / 0.17, `model_ref` 0.15 / 0.13. Our teachers' mean best y is within 0.16 of the authors' published
+runs on the same seeds (notebook cell "teacher port").
+
+**Amended rule, acq5, paired over 16 tasks, 95% bootstrap CIs.**
+
+| runner | d | Δmode | excess time_mi | excess change rate | verdict |
+|---|---|---|---|---|---|
+| model | 2 | −0.205 [−0.294, −0.115] | −0.010 [−0.052, 0.038] | −0.035 [−0.064, −0.008] | GO |
+| model | 5 | −0.293 [−0.396, −0.199] | 0.029 [−0.003, 0.065] | −0.050 [−0.076, −0.024] | GO |
+| model_ref | 2 | −0.271 [−0.359, −0.172] | −0.000 [−0.036, 0.042] | −0.004 [−0.040, 0.032] | NO-GO (stationary mixture) |
+| model_ref | 5 | −0.307 [−0.421, −0.193] | 0.064 [0.037, 0.092] | −0.040 [−0.076, −0.007] | GO |
+
+Overall, as pre-registered (both d must agree, headline `model_ref`): **INCONCLUSIVE** for `model_ref`; `model`
+GO. Secondary `verdict_v1`: `model` GO (d=2) / NO-GO lock-in (d=5) → INCONCLUSIVE; `model_ref` NO-GO diffuse
+(d=2) / NO-GO lock-in (d=5).
+
+**What is robust.** No lock-in: at both d and for both runners, the modal acq5 share of a model run is 0.2–0.3
+below the self-share of the teacher class it most resembles. On decisive steps only (class margin < 0.5 or < 0.3,
+exploratory) Δmode stays between −0.15 and −0.23 with CIs below 0.
+
+**What is not.**
+- The switching evidence is weak and d-dependent: small excess persistence (−0.035 to −0.05 in change rate) and,
+  for `model_ref` at d=5 only, excess time structure.
+- At d=5 the modal class is UCB in 12/16 (`model`) and 14/16 (`model_ref`) runs. UCB is the most identifiable
+  teacher (self-share 0.94 at d=5), so the matched baseline is high there.
+- The models' actions sit off the teachers, increasingly over the run: median nearest-teacher distance per
+  quarter 0.12 / 0.12 / 0.26 / 0.27 (`model`, d=5), against 0.01–0.05 for teachers. Growing off-teacher noise
+  late in the run creates label × time structure without any switching, so the d=5 time_mi result is
+  confounded. No noisy-teacher control separates the two.
+
+**Reading for Direction B.** ZeroShotOpt is not a per-run selector: it does not commit to one acquisition.
+What it does instead looks mostly like a per-step blend near the teachers, with at most weak, d-dependent
+segment structure. That is not evidence that outcome-conditioned imitation learns a switching schedule.
+
+**Open.** (1) a noisy-teacher control (teacher actions + noise matched to the models' distance profile) to
+separate imprecise imitation from mixing; (2) the `model` vs `model_ref` difference mixes two factors (state
+model with EV re-ranking over 4 samples vs pure DT); a `model` run with batch 1 isolates the re-ranking;
+(3) one model sample per task; (4) teachers on BoTorch 0.18.1, the authors' on 0.12.0.

@@ -68,3 +68,16 @@ read before use, imported (never vendored or patched). Weights: the authors' Dro
   the low modal share is not just label ambiguity. The models' actions never coincide with a teacher's: median
   nearest-teacher distance 0.02–0.07, vs ≤ 0.002 for a teacher's own re-proposal.
 - d=5 (`pilot_20261204-055451`, ulysses) is still running; ETA ~11:00.
+
+### 2026-12-04 11:05 — d=5 pilot DONE; verdict proposed; deliverables
+
+- `pilot_20261204-055451` (d=5, ulysses): 1/1 DONE at 10:37 (queue.log), ~4 h 45 min. Pulled; snapshot
+  `results/zso_switching/pilot_20261204-055451`. Notebook 03 run on both pilot snapshots.
+- Proposed verdict (to be recorded with `just decide` by the user): **INCONCLUSIVE**. Headline `model_ref`:
+  d=2 NO-GO (stationary mixture), d=5 GO (excess time_mi 0.064 [0.037, 0.092]); the d disagree. `model`: GO at
+  both d by persistence. No lock-in for either runner at either d (Δmode −0.20 to −0.31, CIs below 0).
+  Numbers and caveats: log entry §2.
+- Deliverables: issue #15, draft PR #16, `src/anytime_acq/experimental/zso/`, task `zso_switching`, notebook 03,
+  log entry §1–§2, snapshots (sanity, two pilots).
+- Open questions: noisy-teacher control; EV re-ranking ablation (`model`, batch 1); one model sample per task;
+  BoTorch version of the teachers; the d=2 pilot ran on the workstation (outside the ulysses mandate).
