@@ -63,7 +63,9 @@ def seq_stats(labels: np.ndarray) -> dict:
     h = T // 2
     early, late = lab[:h], lab[h:]
     early_mode = _mode(early)
+    quarter = np.arange(T) * 4 // T
     return {
+        "time_mi": _mi(lab, quarter),
         "change_rate": changes / (T - 1),
         "longest_run": max(runs) / T,
         "entropy": float(-(p * np.log(p)).sum()),
@@ -71,6 +73,19 @@ def seq_stats(labels: np.ndarray) -> dict:
         "early_late_mismatch": float(early_mode != _mode(late)),
         "late_match_early_mode": float((late == early_mode).mean()),
     }
+
+
+def _mi(a: np.ndarray, b: np.ndarray) -> float:
+    """Plug-in mutual information (nats) between two label sequences (here: label and run quarter). Its small-sample
+    bias is the same for the shuffled null (same counts), so compare against `time_mi_shuf`."""
+    _, ia = np.unique(a, return_inverse=True)
+    _, ib = np.unique(b, return_inverse=True)
+    joint = np.zeros((ia.max() + 1, ib.max() + 1))
+    np.add.at(joint, (ia, ib), 1.0)
+    joint /= joint.sum()
+    pa, pb = joint.sum(1, keepdims=True), joint.sum(0, keepdims=True)
+    nz = joint > 0
+    return float((joint[nz] * np.log(joint[nz] / (pa @ pb)[nz])).sum())
 
 
 def _mode(a: np.ndarray) -> object:
