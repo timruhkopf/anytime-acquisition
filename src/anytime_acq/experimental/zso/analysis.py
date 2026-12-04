@@ -5,14 +5,18 @@ import numpy as np
 import pandas as pd
 
 from .labels import paired_boot
+from .teachers import TEACHERS
 
 MODEL = "model"
+MODEL_REF = "model_ref"
+MODELS = (MODEL, MODEL_REF)
 STATS = ("change_rate", "longest_run", "entropy", "mode_share", "early_late_mismatch")
 
 
 def scores(steps: pd.DataFrame, init: pd.DataFrame) -> pd.DataFrame:
     """The authors' score per (d, task, runner): (median y_init - best y) / (median y_init - best over all runners
-    and the initial design on that task); 1 = the best any runner found."""
+    and the initial design on that task); 1 = the best any of our runners found. (The authors' published scores
+    use the best over their own runs, so absolute values differ; compare runners within this table.)"""
     best = steps.groupby(["d", "task", "runner"])["y"].min().rename("best").reset_index()
     y0 = init.groupby(["d", "task"])["y"].agg(med="median", y0min="min").reset_index()
     out = best.merge(y0, on=["d", "task"])
@@ -22,14 +26,16 @@ def scores(steps: pd.DataFrame, init: pd.DataFrame) -> pd.DataFrame:
     return out[["d", "task", "runner", "score"]]
 
 
-def comparisons(stats: pd.DataFrame, level: str) -> pd.DataFrame:
+def comparisons(stats: pd.DataFrame, level: str, model: str = MODEL) -> pd.DataFrame:
     """Per d and statistic: the model, the teachers' mean, model - teachers (paired over tasks, bootstrap CI) and
     model - its shuffled null."""
     s = stats[stats.level == level]
     rows = []
     for d, g in s.groupby("d"):
-        m = g[g.runner == MODEL].set_index("task")
-        tch = g[g.runner != MODEL].groupby("task")[list(STATS) + [f"{k}_shuf" for k in STATS]].mean()
+        m = g[g.runner == model].set_index("task")
+        if m.empty:
+            continue
+        tch = g[g.runner.isin(TEACHERS)].groupby("task")[list(STATS) + [f"{k}_shuf" for k in STATS]].mean()
         tasks = m.index.intersection(tch.index)
         for k in STATS:
             dt = paired_boot((m.loc[tasks, k] - tch.loc[tasks, k]).to_numpy(), seed=1)
@@ -38,6 +44,7 @@ def comparisons(stats: pd.DataFrame, level: str) -> pd.DataFrame:
             rows.append(
                 {
                     "d": d,
+                    "runner": model,
                     "stat": k,
                     "n": len(tasks),
                     "model": m.loc[tasks, k].mean(),
@@ -57,16 +64,18 @@ def comparisons(stats: pd.DataFrame, level: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def verdict(stats: pd.DataFrame, steps: pd.DataFrame, sc: pd.DataFrame, level: str = "acq5") -> pd.DataFrame:
-    """The pre-registered rule, per d (notebook 03 description, GO / NO-GO)."""
-    comp = comparisons(stats, level).set_index(["d", "stat"])
+def verdict(
+    stats: pd.DataFrame, steps: pd.DataFrame, sc: pd.DataFrame, level: str = "acq5", model: str = MODEL
+) -> pd.DataFrame:
+    """The pre-registered rule, per d, for one model runner (notebook 03 description, GO / NO-GO)."""
+    comp = comparisons(stats, level, model).set_index(["d", "stat"])
     s = stats[stats.level == level]
     rows = []
-    for d in sorted(s.d.unique()):
-        teach_mean = sc[(sc.d == d) & (sc.runner != MODEL)].groupby("runner")["score"].mean()
-        model_score = sc[(sc.d == d) & (sc.runner == MODEL)]["score"].mean()
-        self_share = s[(s.d == d) & (s.runner != MODEL)]["self_share"].mean()
-        none_close = steps[(steps.d == d) & (steps.runner == MODEL)]["none_close"].mean()
+    for d in sorted(s[s.runner == model].d.unique()):
+        teach_mean = sc[(sc.d == d) & sc.runner.isin(TEACHERS)].groupby("runner")["score"].mean()
+        model_score = sc[(sc.d == d) & (sc.runner == model)]["score"].mean()
+        self_share = s[(s.d == d) & s.runner.isin(TEACHERS)]["self_share"].mean()
+        none_close = steps[(steps.d == d) & (steps.runner == model)]["none_close"].mean()
         c = comp.loc[(d, "change_rate")]
         e = comp.loc[(d, "early_late_mismatch")]
         sanity = model_score >= teach_mean.median()
@@ -86,6 +95,7 @@ def verdict(stats: pd.DataFrame, steps: pd.DataFrame, sc: pd.DataFrame, level: s
         rows.append(
             {
                 "d": d,
+                "runner": model,
                 "model_score": model_score,
                 "median_teacher_score": teach_mean.median(),
                 "best_teacher_score": teach_mean.max(),
@@ -103,9 +113,9 @@ def verdict(stats: pd.DataFrame, steps: pd.DataFrame, sc: pd.DataFrame, level: s
 
 
 def label_mix(steps: pd.DataFrame, level: str, bins: tuple[int, ...] = (0, 10, 20, 30, 40)) -> pd.DataFrame:
-    """Share of each label per step bucket, for the model and pooled over teacher runs."""
+    """Share of each label per step bucket, per model runner and pooled over teacher runs."""
     st = steps.assign(
-        who=np.where(steps.runner == MODEL, MODEL, "teachers"),
+        who=np.where(steps.runner.isin(TEACHERS), "teachers", steps.runner),
         bucket=pd.cut(steps.t, bins=list(bins), right=False),
     )
     tab = st.groupby(["d", "who", "bucket"], observed=True)[f"label_{level}"].value_counts(normalize=True)

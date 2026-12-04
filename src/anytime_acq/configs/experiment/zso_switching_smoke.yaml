@@ -6,6 +6,6 @@ defaults:
 task:
   n_tasks: 1
   n_steps: 3
-  runners: [model, ei_matern]
+  runners: [model, model_ref, ei_matern]
   device: cpu
   workers: 2

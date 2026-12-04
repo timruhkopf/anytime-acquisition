@@ -6,9 +6,14 @@ replays each model trajectory and runs every teacher itself. At every step of ev
 teacher proposals from the same history (labelling replicate 1; a teacher's own action is replicate 0) and
 records the distances of the action taken to them.
 
+Runners: `model` (the pretrained state model, `Model/ZeroShotOptState/ckpt.pt`, through the ported sampler),
+`model_ref` (the authors' published trajectories of their non-state model `Agent_20D_Large_Trajminmax` on the
+same seeds, `Data/Test/test_500_full/gp_<d>d_40/`, replayed: no port of ours involved), and the 12 teachers.
+
 Tables: `steps` (d, task, seed, runner, t, x_*, y, dist_<teacher>, d_min, margin, spread, d_rand; one row per BO
 step, t = 0..n_steps-1, the history before step t has n_init + t points), `init` (the initial design's y per task),
-`run_stats` (labels/run statistics, experimental/zso/labels.py).
+`run_stats` (labels/run statistics, experimental/zso/labels.py), `reference` (the authors' published best y per
+seed for their model and teachers: a check of our teacher port).
 """
 
 import hashlib
@@ -23,12 +28,14 @@ import torch
 from omegaconf import DictConfig
 
 from ..experimental.zso.labels import add_labels, run_stats, step_record
+from ..experimental.zso.reference import MODEL_FILE, load_reference
 from ..experimental.zso.tasks import TEST_SEED0, make_task
 from ..experimental.zso.teachers import TEACHERS, all_proposals, fit_both, teacher_proposal
 from ..tracking.sink import Run
 
 MODEL = "model"
-RUNNERS = (MODEL, *TEACHERS)
+MODEL_REF = "model_ref"
+RUNNERS = (MODEL, MODEL_REF, *TEACHERS)
 
 
 def key(task_seed: int, runner: str, t: int, rep: int) -> int:
@@ -58,7 +65,7 @@ def run_job(args: tuple) -> list[dict]:
     for t in range(n_steps):
         gps = fit_both(X, y)
         P = all_proposals(gps, len(X), key(seed, runner, t, 1))
-        if runner == MODEL:
+        if runner in (MODEL, MODEL_REF):
             a = np.asarray(actions[t], dtype=np.float64)
         else:
             a = teacher_proposal(gps, runner, len(X), key(seed, runner, t, 0))
@@ -100,6 +107,27 @@ def zso_switching(cfg: DictConfig, run: Run) -> float:
     run.log_table("init", pd.DataFrame(init))
 
     trajs: dict[int, np.ndarray | None] = {i: None for i in range(len(seeds))}
+    ref_trajs: dict[int, np.ndarray] = {}
+    # the published runs have 40 steps; shorter (smoke) runs replay their first n_steps actions
+    ref_dir = Path(os.environ.get("ANYTIME_ACQ_ZSO_REF", t.ref_dir)) / f"gp_{t.d}d_40"
+    if MODEL_REF in runners:
+        by_seed = {int(p["seed"]): p for p in load_reference(ref_dir / MODEL_FILE)}
+        ref_rows = []
+        for f in sorted(ref_dir.glob("*_outputs.pkl")):
+            who = MODEL_REF if f.name == MODEL_FILE else f.name.removesuffix("_outputs.pkl").removeprefix("gp-")
+            for p in load_reference(f):
+                if int(p["seed"]) in seeds:
+                    out = np.asarray(p["outputs"], dtype=float)
+                    ref_rows.append(
+                        {"d": t.d, "seed": int(p["seed"]), "runner": who, "best": float(np.nanmin(out[t.n_init :]))}
+                    )
+        run.log_table("reference", pd.DataFrame(ref_rows))
+        for i, s in enumerate(seeds):
+            acts = np.asarray(by_seed[s]["actions"], dtype=np.float64)
+            _, X0, _ = make_task(t.d, s, t.n_init)
+            if not np.allclose(acts[: t.n_init], X0):
+                raise ValueError(f"reference initial design differs from ours for seed {s}")
+            ref_trajs[i] = acts[t.n_init : t.n_init + t.n_steps]
     if MODEL in runners:
         torch.backends.cuda.matmul.allow_tf32 = False  # fp32 (CLAUDE.md)
         torch.backends.cudnn.allow_tf32 = False
@@ -113,7 +141,7 @@ def zso_switching(cfg: DictConfig, run: Run) -> float:
         torch.cuda.empty_cache()
 
     jobs = [
-        (t.d, i, s, r, t.n_init, t.n_steps, trajs[i] if r == MODEL else None)
+        (t.d, i, s, r, t.n_init, t.n_steps, {MODEL: trajs[i], MODEL_REF: ref_trajs.get(i)}.get(r))
         for i, s in enumerate(seeds)
         for r in runners
     ]
@@ -130,14 +158,10 @@ def zso_switching(cfg: DictConfig, run: Run) -> float:
     run.log_table("run_stats", stats)
 
     primary = stats[stats.level == t.primary_level]
-    m = primary.loc[primary["runner"] == MODEL, "change_rate"].mean() if MODEL in runners else float("nan")
-    run.log_summary(
-        **{
-            "final/model_change_rate": float(m),
-            "final/teacher_change_rate": float(primary.loc[primary["runner"] != MODEL, "change_rate"].mean()),
-            "final/model_none_close": float(steps[steps.runner == MODEL].none_close.mean())
-            if MODEL in runners
-            else float("nan"),
-        }
-    )
+    rate = primary.groupby(primary["runner"].where(~primary["runner"].isin(TEACHERS), "teachers"))["change_rate"]
+    rate = rate.mean()
+    m = float(rate.get(MODEL, float("nan")))
+    summary = {f"final/{r}_change_rate": float(v) for r, v in rate.items()}
+    summary |= {f"final/{r}_none_close": float(steps.loc[steps["runner"] == r, "none_close"].mean()) for r in runners}
+    run.log_summary(**summary)
     return float(m)

@@ -93,7 +93,7 @@ def run_stats(steps: pd.DataFrame, n_perm: int = 50, seed: int = 0) -> pd.DataFr
             row = {"d": d, "task": task, "runner": runner, "level": level, **obs}
             row.update({f"{k}_shuf": float(v) for k, v in shuf.items()})
             row["none_close"] = float(g["none_close"].mean())
-            if runner != "model":
+            if runner in TEACHERS:
                 acq, kern = runner.split("_")
                 own = {"teacher": runner, "family": acq, "acq5": ACQ5[acq], "kernel": kern}[level]
                 row["self_share"] = float((lab == own).mean())

@@ -5,10 +5,11 @@ n_tasks: 24
 task_offset: 0        # task seeds TEST_SEED0 + task_offset + i (ZeroShotOpt's GP test seeds start at 200_000_000)
 n_init: 10            # as the authors' tests: 9 LHS points + the reset point
 n_steps: 40           # their test budget (length token (n_init + n_steps)/100)
-runners: all          # model + the 12 teachers, or a list
+runners: all          # model, model_ref and the 12 teachers, or a list
 batch: 4              # model candidates per step (README test setting)
 primary_level: acq5   # labels: teacher | family | acq5 | kernel (experimental/zso/labels.py)
 ckpt: ""              # ZeroShotOpt checkpoint; ANYTIME_ACQ_ZSO_CKPT overrides (sha256 logged as a tag)
+ref_dir: ""           # the authors' Data/Test/test_500_full (model_ref, reference); ANYTIME_ACQ_ZSO_REF overrides
 zso_commit: cec9ded   # the ZeroShotOpt checkout (ANYTIME_ACQ_ZSO_DIR) the code was read at
 device: cuda
 workers: 14           # CPU processes for teachers and labels (runtime only)
