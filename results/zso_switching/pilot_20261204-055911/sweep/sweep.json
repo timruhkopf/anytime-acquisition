@@ -1,0 +1,23 @@
+{
+ "id": "pilot_20261204-055911",
+ "experiment": "zso_switching",
+ "stage": "pilot",
+ "kind": "grid",
+ "command": "just sweep detached pilot experiment=zso_switching task.d=2 task.device=cpu task.workers=14",
+ "overrides": [
+  "experiment=zso_switching",
+  "task.d=2",
+  "task.device=cpu",
+  "task.workers=14"
+ ],
+ "backend": "detached",
+ "commit": "f7c3041fe44b730edb6e4e314ac7e6cc409abf5c",
+ "branch": "exp/15-zeroshotopt-switching",
+ "tag": "sweep/zso_switching/pilot_20261204-055911",
+ "allow_dirty": false,
+ "dirty_paths": [],
+ "editable_dependencies": {},
+ "host": "ruhkopf-XPS-15-9510",
+ "created": "2026-12-04T05:59:11",
+ "n_members": 1
+}

@@ -1,0 +1,2 @@
+{"member": 0, "overrides": ["experiment=zso_switching", "task.n_tasks=2", "task.d=2"]}
+{"member": 1, "overrides": ["experiment=zso_switching", "task.n_tasks=2", "task.d=5"]}

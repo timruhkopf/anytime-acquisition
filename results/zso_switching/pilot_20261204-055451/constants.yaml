@@ -1,0 +1,15 @@
+seed: 0
+task.batch: 4
+task.ckpt: ''
+task.d: 5
+task.device: cuda
+task.n_init: 10
+task.n_steps: 40
+task.n_tasks: 16
+task.name: zso_switching
+task.primary_level: acq5
+task.ref_dir: ''
+task.runners: all
+task.task_offset: 0
+task.workers: 15
+task.zso_commit: cec9ded
