@@ -109,7 +109,7 @@ def zso_switching(cfg: DictConfig, run: Run) -> float:
     trajs: dict[int, np.ndarray | None] = {i: None for i in range(len(seeds))}
     ref_trajs: dict[int, np.ndarray] = {}
     # the published runs have 40 steps; shorter (smoke) runs replay their first n_steps actions
-    ref_dir = Path(os.environ.get("ANYTIME_ACQ_ZSO_REF", t.ref_dir)) / f"gp_{t.d}d_40"
+    ref_dir = Path(os.environ.get("ANYTIME_ACQ_ZSO_REF") or str(t.ref_dir)) / f"gp_{t.d}d_40"
     if MODEL_REF in runners:
         by_seed = {int(p["seed"]): p for p in load_reference(ref_dir / MODEL_FILE)}
         ref_rows = []
@@ -157,11 +157,13 @@ def zso_switching(cfg: DictConfig, run: Run) -> float:
     stats = run_stats(steps)
     run.log_table("run_stats", stats)
 
-    primary = stats[stats.level == t.primary_level]
-    rate = primary.groupby(primary["runner"].where(~primary["runner"].isin(TEACHERS), "teachers"))["change_rate"]
-    rate = rate.mean()
-    m = float(rate.get(MODEL, float("nan")))
-    summary = {f"final/{r}_change_rate": float(v) for r, v in rate.items()}
-    summary |= {f"final/{r}_none_close": float(steps.loc[steps["runner"] == r, "none_close"].mean()) for r in runners}
+    primary = stats[stats["level"] == t.primary_level]
+    groups = {**{r: [r] for r in runners if r not in TEACHERS}, "teachers": [r for r in runners if r in TEACHERS]}
+    summary: dict[str, float] = {}
+    for name, members in groups.items():
+        sel = pd.Series(primary["runner"]).isin(members)
+        summary[f"final/{name}_change_rate"] = float(primary.loc[sel, "change_rate"].mean())
+        summary[f"final/{name}_none_close"] = float(steps.loc[steps["runner"].isin(members), "none_close"].mean())
+    m = summary.get(f"final/{MODEL}_change_rate", float("nan"))
     run.log_summary(**summary)
     return float(m)
