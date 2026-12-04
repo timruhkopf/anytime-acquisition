@@ -55,3 +55,16 @@ read before use, imported (never vendored or patched). Weights: the authors' Dro
   (verified with ps). ETA ~07:30 (load before launch 0.8). I ran it here rather than queueing it after d=5 on
   ulysses, to have results in the morning. It is not covered by the ulysses rule in the mandate; noting it.
 - State checkpoint copied to the workstation; sha256 matches the ulysses copy (9ba6a4df…).
+
+### 2026-12-04 07:40 — d=2 pilot DONE (fd845ef, 1589e0e)
+
+- `pilot_20261204-055911` (d=2, workstation): 1/1 DONE at 07:25 (queue.log). 16 tasks × 14 runners. Model
+  phase 10 min on CPU, labelling 76 min. Snapshot `results/zso_switching/pilot_20261204-055911` (fd845ef).
+- Preliminary, d=2 only (the verdict needs d=5). Amended rule, acq5, paired over 16 tasks:
+  - model: Δmode −0.205 [−0.294, −0.115], excess time_mi −0.010 [−0.052, 0.038], excess change −0.035
+    [−0.064, −0.008] → GO by the persistence criterion;
+  - model_ref: Δmode −0.271 [−0.359, −0.172], no time structure, no persistence → stationary mixture.
+- Exploratory (post hoc): on decisive steps (class margin < 0.5 or < 0.3), Δmode stays about −0.21 for both, so
+  the low modal share is not just label ambiguity. The models' actions never coincide with a teacher's: median
+  nearest-teacher distance 0.02–0.07, vs ≤ 0.002 for a teacher's own re-proposal.
+- d=5 (`pilot_20261204-055451`, ulysses) is still running; ETA ~11:00.
