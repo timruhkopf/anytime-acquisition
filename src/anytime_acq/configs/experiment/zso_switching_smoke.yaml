@@ -1,0 +1,11 @@
+# @package _global_
+# Tiny zso_switching: 1 task, 3 steps, the model and one teacher, CPU (sanity of the pipeline only).
+defaults:
+  - override /task: zso_switching
+
+task:
+  n_tasks: 1
+  n_steps: 3
+  runners: [model, model_ref, ei_matern]
+  device: cpu
+  workers: 2

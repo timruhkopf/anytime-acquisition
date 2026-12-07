@@ -1,0 +1,29 @@
+{
+ "id": "sanity_20261204-050333",
+ "experiment": "zso_switching",
+ "stage": "sanity",
+ "kind": "grid",
+ "command": "just sweep detached sanity experiment=zso_switching task.n_tasks=2 task.d=2,5",
+ "overrides": [
+  "experiment=zso_switching",
+  "task.n_tasks=2",
+  "task.d=2,5"
+ ],
+ "backend": "detached",
+ "commit": "9f9ea186e534c4b4ef29b90e4820d9cf95919c7f",
+ "branch": "HEAD",
+ "tag": "sweep/zso_switching/sanity_20261204-050333",
+ "allow_dirty": false,
+ "host": "ulysses",
+ "created": "2026-12-04T05:03:33",
+ "editable_dependencies": {},
+ "status_counts": {
+  "DONE": 2
+ },
+ "first_start": "2026-12-04T05:03:35",
+ "last_end": "2026-12-04T05:53:55",
+ "wall_h": 0.838,
+ "device_h": 0.0,
+ "snapshot_created": "2026-12-04T05:54:07",
+ "sweep_dir": "runs/zso_switching/sanity_20261204-050333"
+}
