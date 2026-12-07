@@ -85,3 +85,31 @@ segment structure. That is not evidence that outcome-conditioned imitation learn
 separate imprecise imitation from mixing; (2) the `model` vs `model_ref` difference mixes two factors (state
 model with EV re-ranking over 4 samples vs pure DT); a `model` run with batch 1 isolates the re-ranking;
 (3) one model sample per task; (4) teachers on BoTorch 0.18.1, the authors' on 0.12.0.
+
+## §3 Exploratory: in-context lock-in or event-driven switching? (2026-12-07)
+
+Post hoc, not part of the pre-registered rule. Same two pilot snapshots (`results/zso_switching/pilot_20261204-055911`,
+`results/zso_switching/pilot_20261204-055451`); notebook 03, section "Exploratory (post hoc, 2026-12-07)". acq5,
+model minus the teachers' mean, paired over 16 tasks, 95% bootstrap CIs.
+
+**Autoregressive lock-in (self-delusion) predicts labels sharpen over the run.** They do not. Within-quarter
+modal share, first → last quarter: `model` 0.506 → 0.469 (d=2), 0.631 → 0.538 (d=5); `model_ref` 0.544 → 0.525,
+0.662 → 0.606; teachers 0.724 → 0.635, 0.728 → 0.599. Model minus teachers in that change: `model` +0.051
+[−0.036, 0.126] (d=2), +0.035 [−0.092, 0.151] (d=5); `model_ref` +0.070 [−0.038, 0.169], +0.072 [−0.032, 0.184].
+
+**In-context switching on evidence predicts label changes tied to events.** P(change | the previous step improved
+the incumbent) − P(change | it did not), model minus teachers: `model` +0.030 [−0.132, 0.163] (d=2), −0.070
+[−0.161, 0.012] (d=5); `model_ref` −0.001 [−0.113, 0.106], −0.020 [−0.155, 0.125]. No coupling beyond the
+teachers'.
+
+**Finding.** Neither in-context lock-in nor evidence-driven switching. Combined with §2 (no per-run lock-in,
+label changes not structured in time beyond the confounded d=5 result), ZeroShotOpt behaves like a fixed,
+non-adaptive per-step blend of its teachers: a hedge only in the weak sense of averaging, not a portfolio that
+re-weights on evidence (as GP-Hedge does). A plausible reading: the teachers' proposals are close enough that
+the model's own history never identifies which one it imitates, so its implicit posterior over teachers stays
+diffuse and does not collapse. At d=5 the UCB preference is present from step 0 (a default, not an in-context
+decision). Limits: 16 tasks (CIs about ±0.12 on the event effect, so moderate effects are not excluded);
+proximity labels cannot separate a deliberate blend from imprecise imitation (no noisy-teacher control).
+
+**For Direction B.** Imitation of single-acquisition teachers with outcome conditioning yields a robust average,
+not a controller; within-run adaptivity has to be trained for explicitly.

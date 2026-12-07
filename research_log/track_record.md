@@ -81,3 +81,10 @@ read before use, imported (never vendored or patched). Weights: the authors' Dro
   log entry §1–§2, snapshots (sanity, two pilots).
 - Open questions: noisy-teacher control; EV re-ranking ablation (`model`, batch 1); one model sample per task;
   BoTorch version of the teachers; the d=2 pilot ran on the workstation (outside the ulysses mandate).
+
+### 2026-12-07 — Exploratory finding logged (log entry §3)
+
+- Post hoc check on the two pilot snapshots (no new compute): no within-run sharpening of labels (no
+  autoregressive lock-in) and no label changes tied to incumbent improvements beyond the teachers' (no
+  evidence-driven switching); all model−teacher CIs include 0. Reading: a fixed, non-adaptive per-step blend of the
+  teachers. Numbers: log entry §3; notebook 03, exploratory section.
